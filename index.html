@@ -1,0 +1,409 @@
+<meta charset="utf-8">
+<title>かくピタくん mini</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/* 作業台のレイアウト：左に設定の列、右に結果とプレビュー。プレビューの地はカッティングマットの方眼 */
+:root {
+  --bg: #f3f5f1; --surface: #ffffff; --ink: #1b2420; --muted: #5b6a63; --line: #d5ddd7;
+  --accent: #1d7350; --accent-ink: #ffffff; --accent-soft: #e2f0e8;
+  --cut: #d6007a; --mat: #2f6e55; --mat-line: rgba(255,255,255,.08);
+  --ok: #1d7350; --warn: #9a6200; --error: #b3261e; --info: #49606f;
+  --font-ui: "BIZ UDPGothic", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-display: "Zen Maru Gothic", "BIZ UDPGothic", "Yu Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --surface: #1a201d; --ink: #e6ece8; --muted: #9caaa2; --line: #2e3833;
+  --accent: #4cc08a; --accent-ink: #0d1a14; --accent-soft: #1d3329;
+  --cut: #ff5cb0; --mat: #173a2c; --mat-line: rgba(255,255,255,.06);
+  --ok: #4cc08a; --warn: #f0b44c; --error: #ff8a80; --info: #9fb7c6; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --surface: #1a201d; --ink: #e6ece8; --muted: #9caaa2; --line: #2e3833;
+  --accent: #4cc08a; --accent-ink: #0d1a14; --accent-soft: #1d3329;
+  --cut: #ff5cb0; --mat: #173a2c; --mat-line: rgba(255,255,255,.06);
+  --ok: #4cc08a; --warn: #f0b44c; --error: #ff8a80; --info: #9fb7c6; color-scheme: dark }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+.top { display: grid; gap: 4px; padding-bottom: 14px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10px) bottom / 100% 6px no-repeat,
+              repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 50px) bottom / 100% 11px no-repeat; }
+.top h1 { font-size: 30px; letter-spacing: .04em; }
+.top h1 .mini { font-family: var(--font-num); font-size: .62em; color: var(--accent); letter-spacing: 0; margin-left: 4px; }
+footer a { color: var(--accent); }
+.top p { margin: 0; color: var(--muted); }
+.layout { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.settings { display: grid; }
+.settings section { padding: 16px 18px; display: grid; gap: 10px; border-top: 1px solid var(--line); }
+.settings section:first-child { border-top: 0; }
+.settings h2 { font-size: 17px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: grid; gap: 3px; min-width: 0; }
+.field > span { font-size: 13px; color: var(--muted); }
+.unit { display: flex; align-items: center; gap: 6px; }
+.unit::after { content: "mm"; font-family: var(--font-num); font-size: 12px; color: var(--muted); }
+input[type="number"], select { width: 100%; min-width: 0; font: inherit; font-family: var(--font-num); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+select { font-family: var(--font-ui); }
+input:focus-visible, select:focus-visible, button:focus-visible, .drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check, .radio { display: flex; gap: 8px; align-items: baseline; font-size: 14px; cursor: pointer; }
+.radios { display: grid; gap: 4px; }
+.radio b { font-family: var(--font-num); font-weight: 500; color: var(--muted); font-size: 13px; }
+.hint { margin: 0; font-size: 13px; color: var(--muted); }
+.drop { display: grid; gap: 4px; place-items: center; text-align: center; padding: 18px 12px; border: 2px dashed var(--line);
+  border-radius: 8px; cursor: pointer; background: var(--bg); }
+.drop.is-over { border-color: var(--accent); background: var(--accent-soft); }
+.drop strong { font-size: 15px; }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#srcInfo { font-size: 13px; overflow-wrap: anywhere; }
+#srcNote:empty { display: none; }
+button { font: inherit; cursor: pointer; border-radius: 8px; }
+.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 6px 12px; font-size: 14px; justify-self: start; }
+.primary { background: var(--accent); color: var(--accent-ink); border: 0; padding: 12px 22px; font-weight: 700; font-size: 16px; }
+.primary:disabled { opacity: .45; cursor: not-allowed; }
+.result { padding: 18px; display: grid; gap: 14px; }
+.sum-main { margin: 0; font-size: 18px; font-weight: 700; }
+.sum-n { font-family: var(--font-num); font-size: 40px; color: var(--accent); margin-right: 4px; line-height: 1; }
+.sum-error { margin: 0; color: var(--error); font-weight: 700; }
+.sum-paper { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.sum-paper b { font-size: 20px; color: var(--ink); font-weight: 500; }
+.sum-paper span { font-size: 12.5px; }
+.sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0 0; }
+.sum-grid div { border-left: 3px solid var(--accent-soft); padding-left: 10px; }
+.sum-grid dt { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+.sum-grid dd { margin: 0; font-weight: 700; }
+.num { font-family: var(--font-num); font-weight: 500 !important; font-variant-numeric: tabular-nums; }
+#warns { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#warns:empty { display: none; }
+#warns li { font-size: 13.5px; padding: 6px 10px; border-radius: 6px; background: var(--bg); border-left: 3px solid var(--info); }
+#warns li[data-kind="warn"] { border-color: var(--warn); }
+#warns li[data-kind="ok"] { border-color: var(--ok); }
+.is-derived input { color: var(--muted); }
+input:disabled { opacity: .5; }
+#warns li[data-kind="error"] { border-color: var(--error); color: var(--error); font-weight: 700; }
+.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+#status { margin: 0; font-size: 14px; }
+#status:empty { display: none; }
+#status[data-kind="ok"] { color: var(--ok); }
+#status[data-kind="warn"] { color: var(--warn); }
+#status[data-kind="error"] { color: var(--error); }
+#previews { display: grid; gap: 14px; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+figcaption { font-size: 13px; font-weight: 700; color: var(--muted); }
+.cv { padding: 14px; border-radius: 8px; overflow: hidden; display: grid; justify-items: center;
+  background: repeating-linear-gradient(0deg, var(--mat-line) 0 1px, transparent 1px 20px),
+              repeating-linear-gradient(90deg, var(--mat-line) 0 1px, transparent 1px 20px), var(--mat); }
+.cv canvas { display: block; max-width: 100%; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.cv-sheets canvas { box-shadow: none; }
+.cap { margin: 0; font-size: 12.5px; color: var(--muted); }
+.howto { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; }
+.howto h2 { font-size: 20px; }
+.howto-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .howto-body { grid-template-columns: minmax(0, 1fr); } }
+.steps { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; max-width: 68ch; }
+.steps b { font-weight: 700; }
+.diagram { width: 100%; max-width: 300px; height: auto; }
+.diagram .paper { fill: var(--surface); stroke: var(--muted); }
+.diagram .art { fill: var(--accent-soft); stroke: none; }
+.diagram .glue { fill: var(--accent); opacity: .28; }
+.diagram .cutline { stroke: var(--cut); stroke-width: 2; stroke-dasharray: 5 3; fill: none; }
+.diagram .mark { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.diagram text { fill: var(--ink); font-family: var(--font-ui); font-size: 11px; }
+.diagram .arrow { stroke: var(--ink); stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+.diagram .ah { fill: var(--ink); }
+.diagram .guideline { stroke: var(--cut); stroke-width: 1.5; }
+.diagram .paper.top { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; filter: drop-shadow(-2px 2px 2px rgba(0,0,0,.25)); }
+.diagram .markline { stroke: var(--ink); stroke-width: 1; }
+#orderText b { color: var(--accent); }
+footer { font-size: 12.5px; color: var(--muted); display: grid; gap: 4px; }
+footer p { margin: 0; }
+.modes { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; justify-self: start; background: var(--surface); }
+.mode { border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 10px 20px; font-weight: 700; font-size: 15px; }
+.mode[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.editor { padding: 14px; display: grid; gap: 12px; min-width: 0; }
+.ed-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ed-head h2 { font-size: 17px; }
+.editor.is-collapsed .ed-bar, .editor.is-collapsed .ed-main { display: none; }
+.ed-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.ed-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.ed-group select { width: auto; max-width: 100%; }
+.tool { background: var(--bg); color: var(--ink); border: 1px solid var(--line); padding: 6px 11px; font-size: 14px; border-radius: 7px; }
+.tool:hover:not(:disabled) { border-color: var(--accent); }
+.tool:disabled { opacity: .45; cursor: not-allowed; }
+.tool.danger { color: var(--error); }
+.color-tool { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+input[type="color"] { width: 44px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: pointer; }
+.ed-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 14px; align-items: start; }
+@media (max-width: 980px) { .ed-main { grid-template-columns: minmax(0, 1fr); } }
+.ed-stage { padding: 14px; border-radius: 8px; display: grid; justify-items: center; min-width: 0; overflow: hidden;
+  background: repeating-linear-gradient(0deg, var(--mat-line) 0 1px, transparent 1px 20px),
+              repeating-linear-gradient(90deg, var(--mat-line) 0 1px, transparent 1px 20px), var(--mat); }
+.ed-stage canvas { display: block; max-width: 100%; touch-action: none; cursor: move; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.ed-props { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.pgroup { display: grid; gap: 10px; }
+.pgroup + .pgroup { border-top: 1px solid var(--line); padding-top: 12px; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+textarea { width: 100%; min-width: 0; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; resize: vertical; }
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fit { align-self: end; }
+.color-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.swatch-btn { width: 44px; height: 30px; padding: 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); display: block; }
+.swatch-btn span { display: block; width: 100%; height: 100%; border-radius: 3px; border: 1px solid var(--line); }
+.palette { position: absolute; z-index: 50; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+  display: grid; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+.palette-grid { display: grid; grid-template-columns: repeat(5, 34px); gap: 6px; }
+.palette-color { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--muted); padding: 0; }
+.palette-color.is-current { outline: 3px solid var(--accent); outline-offset: 1px; }
+.palette-more { justify-self: stretch; }
+.warn-text { color: var(--warn); }
+.warn-text:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>かくピタくん <span class="mini">mini</span></h1>
+    <p>ふつうのプリンタで A4 などの紙に分けて印刷し、貼り合わせて横断幕や掲示物を作ります。紙にはのりしろと合わせ線（切って重ねるときは切り取り線）が付くので、組み立て図のとおりに貼るだけでつながります。</p>
+  </header>
+
+  <div class="modes" role="group" aria-label="原稿の作り方">
+    <button type="button" class="mode" id="modeDesign" aria-pressed="true">この画面で作る</button>
+    <button type="button" class="mode" id="modeFile" aria-pressed="false">原稿ファイルを使う</button>
+  </div>
+
+  <section class="panel editor" id="editor">
+    <div class="ed-head">
+      <h2>デザイン</h2>
+      <button type="button" class="tool" id="edToggle" aria-expanded="true" aria-controls="edBody">たたむ ▲</button>
+    </div>
+    <div class="ed-bar" id="edBody">
+      <div class="ed-group">
+        <button type="button" class="tool" id="addText">＋ 文字</button>
+        <button type="button" class="tool" id="addImage">＋ 画像</button>
+        <button type="button" class="tool" id="addRect">＋ 四角（帯・枠）</button>
+        <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+        <label class="tool color-tool">背景 <input type="color" id="bgColor" value="#ffffff"></label>
+      </div>
+      <div class="ed-group">
+        <button type="button" class="tool" id="undoBtn" disabled>元に戻す</button>
+        <button type="button" class="tool" id="redoBtn" disabled>やり直す</button>
+        <label class="check"><input type="checkbox" id="seamChk" checked> 紙の継ぎ目を表示</label>
+      </div>
+      <div class="ed-group">
+        <select id="tplSel" aria-label="ひな形"></select>
+        <button type="button" class="tool" id="tplApply">ひな形にする</button>
+        <button type="button" class="tool" id="saveDesign">デザインを保存</button>
+        <button type="button" class="tool" id="openDesign">デザインを開く</button>
+        <input type="file" id="designFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div class="ed-main">
+      <div class="ed-stage" id="stageBox"><canvas id="stage" tabindex="0" aria-label="デザインの作業面。文字や画像をドラッグで動かせます"></canvas></div>
+      <aside class="ed-props">
+        <p class="hint" id="propsEmpty">文字や画像をクリックすると、ここで編集できます。ドラッグで移動、右下の□で全体の大きさ、右辺・下辺の□で横だけ・縦だけ伸び縮みします。矢印キーで 1mm（Shift で 10mm）動きます。</p>
+        <div class="pgroup" id="pText" hidden>
+          <label class="field"><span>文字（改行で複数行）</span><textarea id="tText" rows="3"></textarea></label>
+          <label class="field"><span>フォント</span><select id="tFont"></select></label>
+          <div class="row">
+            <label class="field"><span>文字の大きさ</span><span class="unit"><input type="number" id="tSize" min="1" step="1"></span></label>
+            <button type="button" class="secondary fit" id="tFit">幅いっぱいにする</button>
+          </div>
+          <div class="row">
+            <label class="field"><span>横の伸縮（%）</span><input type="number" id="tSx" min="10" max="1000" step="5"></label>
+            <label class="field"><span>縦の伸縮（%）</span><input type="number" id="tSy" min="10" max="1000" step="5"></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>文字の色</span><input type="color" id="tColor"></label>
+            <label class="check"><input type="checkbox" id="tVert"> 縦書き</label>
+          </div>
+          <div class="row">
+            <label class="field"><span><input type="checkbox" id="tStrokeOn"> 縁取り</span><input type="color" id="tStroke"></label>
+            <label class="field"><span>縁取りの太さ</span><span class="unit"><input type="number" id="tStrokeW" min="0" step="0.5"></span></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>行の間隔（%）</span><input type="number" id="tLine" min="-50" max="300" step="5"></label>
+            <label class="field"><span>字の間隔（%）</span><input type="number" id="tLetter" min="-50" max="300" step="5"></label>
+          </div>
+          <label class="field"><span>複数行のそろえ方</span>
+            <select id="tAlign"><option value="left">先頭（左・上）</option><option value="center">中央</option><option value="right">末尾（右・下）</option></select>
+          </label>
+          <p class="hint warn-text" id="tMissing"></p>
+        </div>
+        <div class="pgroup" id="pImage" hidden>
+          <label class="field"><span>画像の幅</span><span class="unit"><input type="number" id="iW" min="1" step="1"></span></label>
+          <p class="hint" id="iInfo"></p>
+          <button type="button" class="secondary" id="iReplace">画像を差しかえる</button>
+        </div>
+        <div class="pgroup" id="pRect" hidden>
+          <div class="row">
+            <label class="field"><span>幅</span><span class="unit"><input type="number" id="rW" min="1" step="1"></span></label>
+            <label class="field"><span>高さ</span><span class="unit"><input type="number" id="rH" min="1" step="1"></span></label>
+          </div>
+          <div class="row">
+            <label class="field"><span><input type="checkbox" id="rFillOn"> 塗り</span><input type="color" id="rFill"></label>
+            <label class="field"><span><input type="checkbox" id="rStrokeOn"> 線</span><input type="color" id="rStroke"></label>
+          </div>
+          <label class="field"><span>線の太さ</span><span class="unit"><input type="number" id="rStrokeW" min="0" step="1"></span></label>
+        </div>
+        <div class="pgroup" id="pCommon" hidden>
+          <div class="row">
+            <label class="field"><span>中心の位置（左から）</span><span class="unit"><input type="number" id="cX" step="1"></span></label>
+            <label class="field"><span>中心の位置（上から）</span><span class="unit"><input type="number" id="cY" step="1"></span></label>
+          </div>
+          <div class="btns">
+            <button type="button" class="tool" id="cCenterX">左右の中央へ</button>
+            <button type="button" class="tool" id="cCenterY">上下の中央へ</button>
+            <button type="button" class="tool" id="cFront">いちばん前へ</button>
+            <button type="button" class="tool" id="cBack">いちばん後ろへ</button>
+            <button type="button" class="tool" id="cDup">複製</button>
+            <button type="button" class="tool danger" id="cDel">削除</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <main class="layout">
+    <form class="panel settings" id="form" onsubmit="return false">
+      <section id="srcSection">
+        <h2>原稿</h2>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,application/pdf,image/*">
+          <strong>ファイルを選ぶ／ここへドロップ</strong>
+          <span class="hint">PDF・PNG・JPEG（PowerPoint や Word は「PDFとして保存」すると文字がくっきり）</span>
+        </label>
+        <p class="hint" id="srcInfo">まだ選ばれていません</p>
+        <p class="hint" id="srcNote"></p>
+        <label class="field" id="pageRow" hidden><span>使うページ</span><select id="page"></select></label>
+        <button type="button" class="secondary" id="sampleBtn">サンプル原稿に戻す</button>
+      </section>
+
+      <section>
+        <h2>用紙</h2>
+        <label class="field"><span>用紙の大きさ</span>
+          <select id="paper">
+            <option value="A4" selected>A4（210×297mm）</option>
+            <option value="A3">A3（297×420mm）</option>
+            <option value="B4">B4（257×364mm）</option>
+            <option value="B5">B5（182×257mm）</option>
+          </select>
+        </label>
+        <div class="field"><span>紙の向き</span>
+          <div class="radios">
+            <label class="radio"><input type="radio" name="porient" value="land" checked> 横置き（短い辺どうしをつなぐと横断幕）</label>
+            <label class="radio"><input type="radio" name="porient" value="port"> 縦置き</label>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>大きさ</h2>
+        <div class="field"><span>決め方</span>
+          <div class="radios">
+            <label class="radio"><input type="radio" name="sizeMode" value="count" checked> 枚数で決める（紙を使い切る）</label>
+            <label class="radio"><input type="radio" name="sizeMode" value="mm"> mm で指定する（枚数は自動）</label>
+          </div>
+        </div>
+        <div class="row" id="countRow">
+          <label class="field"><span>横に並べる枚数</span><input type="number" id="cols" min="1" max="20" step="1" value="5" inputmode="numeric"></label>
+          <label class="field"><span>縦の段数</span><input type="number" id="rows" min="1" max="20" step="1" value="1" inputmode="numeric"></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>絵の幅</span><span class="unit"><input type="number" id="W" min="10" step="1" value="1415" inputmode="numeric"></span></label>
+          <label class="field"><span>絵の高さ</span><span class="unit"><input type="number" id="H" min="10" step="1" value="200" inputmode="numeric"></span></label>
+        </div>
+        <label class="check" id="lockRow"><input type="checkbox" id="lock" checked> 原稿の縦横の比率を保つ</label>
+        <p class="hint" id="sizeHint">大きさを変えても、文字や画像の配置は割合で保たれます。</p>
+      </section>
+
+      <section>
+        <h2>プリンタ</h2>
+        <label class="field"><span>印刷できない余白（四辺のうち、いちばん広い値）</span><span class="unit"><input type="number" id="margin" min="0" max="30" step="0.5" value="5"></span></label>
+        <label class="check"><input type="checkbox" id="borderless"> フチなし印刷を使う（余白 0mm として作る）</label>
+        <p class="hint">余白の値がわからないときは、テスト印刷の目盛りで測れます（最初の1回だけ、紙は1枚）。初期値のままでも印刷はできるので、省いてもかまいません。</p>
+        <button type="button" class="secondary" id="testBtn">テスト印刷用PDF</button>
+      </section>
+
+      <section>
+        <h2>貼り合わせ</h2>
+        <label class="field"><span>つなぎ方</span>
+          <select id="join">
+            <option value="lap" selected>切らずに重ねる（紙の端を線に合わせる）</option>
+            <option value="cut">点線で切って重ねる（白いすじが出ない）</option>
+          </select>
+        </label>
+        <label class="field"><span>のりしろの幅（紙どうしが重なる幅）</span><span class="unit"><input type="number" id="glue" min="8" max="50" step="1" value="15"></span></label>
+        <label class="field"><span>外周の白いフチ</span>
+          <select id="outer">
+            <option value="keep" selected>そのまま残す（切らない）</option>
+            <option value="trim">切り落とす（仕上がり線を印刷する）</option>
+          </select>
+        </label>
+      </section>
+    </form>
+
+    <section class="panel result" aria-live="polite">
+      <div id="summary"></div>
+      <ul id="warns"></ul>
+      <div class="actions">
+        <button type="button" class="primary" id="makeBtn" disabled>印刷用PDFを作る</button>
+        <button type="button" class="secondary" id="designPdfBtn" hidden>仕上がりPDF（1枚もの）</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div id="previews" hidden>
+        <figure id="figFinal">
+          <figcaption>貼り合わせたあとの見え方（数字は紙の番号）</figcaption>
+          <div class="cv"><canvas id="cvFinal"></canvas></div>
+          <p class="cap" id="finalCap"></p>
+        </figure>
+        <figure>
+          <figcaption>印刷される紙</figcaption>
+          <div class="cv cv-sheets"><canvas id="cvSheets"></canvas></div>
+          <p class="cap" id="sheetsCap"></p>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <section class="howto">
+    <h2>印刷と貼り合わせの手順</h2>
+    <div class="howto-body">
+      <ol class="steps" id="steps"></ol>
+      <svg class="diagram" viewBox="0 0 300 250" role="img" aria-label="①を下に置き、②の端を①ののりしろの線に合わせて上に重ねる図">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+        <text x="150" y="14" text-anchor="middle">②を①の上に重ねる</text>
+        <path class="arrow" d="M230 30 C 215 22, 170 22, 158 34"/>
+        <rect class="paper" x="10" y="40" width="160" height="180"/>
+        <rect class="art" x="18" y="48" width="146" height="164"/>
+        <rect class="glue" x="140" y="48" width="24" height="164"/>
+        <line class="guideline" x1="136" y1="48" x2="136" y2="212"/>
+        <text x="70" y="134" text-anchor="middle">① 下</text>
+        <rect class="paper top" x="136" y="40" width="154" height="180"/>
+        <rect class="art" x="144" y="48" width="138" height="164"/>
+        <text x="214" y="134" text-anchor="middle">② 上</text>
+        <text x="136" y="240" text-anchor="middle">②の端を①の線に合わせる</text>
+      </svg>
+    </div>
+  </section>
+
+  <footer>
+    <p>ロール紙で作る大きな掲示物には、姉妹アプリの<a href="https://tech-edu-lab.github.io/kakudai-print/">かくピタくん</a>をお使いください。原稿のファイルは、この画面（ブラウザ）の中だけで処理されます。ひな形とサンプルの文字は例です。作ったデザインはこのブラウザに自動で下書き保存されます。</p>
+    <p>フォント：BIZ UDPGothic（The BIZ UDGothic Project Authors）、Dela Gothic One（The Dela Gothic Project Authors）、Zen Maru Gothic・Zen Old Mincho（各 Project Authors）、Yuji Syuku（The Yuji Project Authors）。いずれも SIL Open Font License 1.1（ライセンス文は fonts/licenses に同梱）。</p>
+  </footer>
+</div>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.umd.min.js"></script>
+<script src="core.js"></script>
+<script src="labels.js"></script>
+<script src="preview.js"></script>
+<script src="fonts.js"></script>
+<script src="design.js"></script>
+<script src="editor.js"></script>
+<script src="app.js"></script>
