@@ -138,7 +138,7 @@
   const TEMPLATES = [
     { key: 'banner', name: '行事の横断幕（A4 横置き × 5枚）', W: 1415, H: 200, layout: { paper: 'A4', orient: 'land', cols: 5, rows: 1 }, make: () => ({ bg: '#ffffff', items: [
       R({ x: 0.5, y: 0.5, w: 0.985, h: 0.88, fill: '', stroke: '#c8102e', strokeW: 0.02 }),
-      T({ text: '祝　○○大会出場', font: 'fude', size: 0.5, color: '#c8102e', x: 0.5, y: 0.45 }),
+      T({ text: '○○大会がんばろう！', font: 'fude', size: 0.44, color: '#c8102e', x: 0.5, y: 0.44 }),
       T({ text: '○○中学校　○○部', font: 'gothic', size: 0.14, x: 0.83, y: 0.8 }),
     ] }) },
     { key: 'poster', name: '教室の掲示（A4 縦置き × 2×2枚）', W: 410, H: 584, layout: { paper: 'A4', orient: 'port', cols: 2, rows: 2 }, make: () => ({ bg: '#ffffff', items: [
