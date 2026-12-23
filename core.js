@@ -1,4 +1,4 @@
-/* かくピタくん mini core: 紙の割り付けの計算と、印刷用PDFの作成（ブラウザ / Node 共通）
+/* かくピタmini core: 紙の割り付けの計算と、印刷用PDFの作成（ブラウザ / Node 共通）
  *
  * 座標の約束（すべて mm）
  *   仕上がり座標 (X, Y): 絵の左上が原点、X 右向き・Y 下向き。絵の大きさ W × H。
@@ -191,8 +191,8 @@
     const paperLabel = (info && info.paperLabel) || `${fmt(PW)}×${fmt(PH)}mm`;
     const INK = rgb(0.1, 0.1, 0.12), GRAY = rgb(0.5, 0.5, 0.52), WHITE = rgb(1, 1, 1), MAGENTA = rgb(0.89, 0, 0.5);
     const doc = await PDFDocument.create();
-    doc.setTitle(`かくピタくん mini ${fmt(p.W)}×${fmt(p.H)}mm（${pl.sheets}枚）`);
-    doc.setCreator('かくピタくん mini（A4などの紙を貼り合わせる分割印刷）');
+    doc.setTitle(`かくピタmini ${fmt(p.W)}×${fmt(p.H)}mm（${pl.sheets}枚）`);
+    doc.setCreator('かくピタmini（A4などの紙を貼り合わせる分割印刷）');
     const font = await doc.embedFont(StandardFonts.HelveticaBold);
     const source = await embedSource(doc, src, p);
     const srcKey = PDFName.of('KpSrc');
@@ -214,7 +214,7 @@
       const putAt = (lab, u, v) => page.drawImage(lab.img, { x: u * K, y: (PH - v - lab.h) * K, width: lab.w * K, height: lab.h * K });   // 左上を (u, v) に
       const g = guide(pl, paperLabel);
       const head = await getLabel({ kind: 'h', maxW: usable, lines: [
-        { t: 'かくピタくん mini　組み立て図', s: 5, b: true },
+        { t: 'かくピタmini　組み立て図', s: 5, b: true },
         { t: `全${pl.sheets}枚（横${pl.cols}枚 × 縦${pl.rows}段）　用紙 ${paperLabel}　絵の大きさ ${fmt(p.W)}×${fmt(p.H)}mm`, s: 3.2 },
       ] });
       putAt(head, inset, inset);
@@ -336,7 +336,7 @@
     const INK = rgb(0.1, 0.1, 0.12);
     const W = p.paperW, H = p.paperH;
     const doc = await PDFDocument.create();
-    doc.setTitle('かくピタくん mini テスト印刷');
+    doc.setTitle('かくピタmini テスト印刷');
     const font = await doc.embedFont(StandardFonts.HelveticaBold);
     const page = doc.addPage([W * K, H * K]);
     const L = (u1, v1, u2, v2, w = 0.2) => page.drawLine({ start: { x: u1 * K, y: (H - v1) * K }, end: { x: u2 * K, y: (H - v2) * K }, thickness: w * K, color: INK });

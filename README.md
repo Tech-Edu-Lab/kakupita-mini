@@ -1,9 +1,9 @@
-# かくピタくん mini
+# かくピタmini
 
 ふつうのプリンタで A4 などの紙に分けて印刷し、貼り合わせて大きな掲示物を作る Web アプリです。
 宴会の個室に掲げる横断幕（A4 の短辺どうしを横一列につなぐ形）や、教室の掲示物、黒板に貼る拡大資料を想定しています。
 
-ロール紙で作る大きな掲示物には、姉妹アプリの [かくピタくん](https://tech-edu-lab.github.io/kakudai-print/) を使ってください。
+ロール紙で作る大きな掲示物には、姉妹アプリの [かくピタ](https://tech-edu-lab.github.io/kakudai-print/) を使ってください。
 
 ## できること
 
@@ -30,7 +30,7 @@
 | `core.js` | 割り付けの計算、印刷用 PDF・テスト印刷 PDF の作成、手順の文章 |
 | `preview.js` | 画面のプレビュー（貼り合わせたあとの見え方・印刷される紙） |
 | `app.js` `index.html` | 画面と全体のつなぎ |
-| `design.js` `editor.js` `fonts.js` `labels.js` | 本体（かくピタくん）から流用。`design.js` のひな形と `editor.js` の保存名だけ mini 用 |
+| `design.js` `editor.js` `fonts.js` `labels.js` | 本体（かくピタ）から流用。`design.js` のひな形と `editor.js` の保存名だけ mini 用 |
 | `fonts/` `vendor/` | 同梱のフォントとライブラリ（外部通信なし）。`vendor/README.md` 参照 |
 | `tests/` | 仮想の貼り合わせ試験 |
 

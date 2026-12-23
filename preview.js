@@ -1,4 +1,4 @@
-/* かくピタくん mini preview: 画面上のプレビュー（貼り合わせたあとの見え方／印刷される紙）を canvas に描く */
+/* かくピタmini preview: 画面上のプレビュー（貼り合わせたあとの見え方／印刷される紙）を canvas に描く */
 (function (root) {
   'use strict';
   const Core = root.MiniCore;

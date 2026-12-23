@@ -1,4 +1,4 @@
-/* かくピタくん mini editor（本体の editor.js を mini 用に直したもの）: この画面で横断幕・ポスターを作る（文字・画像・四角を置いて動かす） */
+/* かくピタmini editor（本体の editor.js を mini 用に直したもの）: この画面で横断幕・ポスターを作る（文字・画像・四角を置いて動かす） */
 (function (root) {
   'use strict';
   const Design = root.KakudaiDesign, Fonts = root.KakudaiFonts;
@@ -118,17 +118,23 @@
       if (E.guide.x) cx = W / 2;
       if (E.guide.y) cy = H / 2;
       it.x = cx / W; it.y = cy / H;
-    } else if (d.mode === 'ex') {                      // 横だけ伸縮
-      const nw = Math.max(2, 2 * Math.abs(mx - g.cx));
+    } else if (d.mode === 'ex') {                      // 横だけ伸縮（左辺は固定）
+      const nw = Math.max(2, g.w + mx - d.mx);
       if (it.type === 'rect') it.w = nw / W; else it.sx = (d.orig.sx || 1) * nw / g.w;
-    } else if (d.mode === 'ey') {                      // 縦だけ伸縮
-      const nh = Math.max(2, 2 * Math.abs(my - g.cy));
+    } else if (d.mode === 'ey') {                      // 縦だけ伸縮（上辺は固定）
+      const nh = Math.max(2, g.h + my - d.my);
       if (it.type === 'rect') it.h = nh / H; else it.sy = (d.orig.sy || 1) * nh / g.h;
     } else if (it.type === 'rect') {
-      it.w = Math.max(2, 2 * Math.abs(mx - g.cx)) / W; it.h = Math.max(2, 2 * Math.abs(my - g.cy)) / H;
-    } else {
-      const f = Math.max(0.05, Math.hypot(mx - g.cx, my - g.cy) / Math.max(1e-6, Math.hypot(d.mx - g.cx, d.my - g.cy)));
+      it.w = Math.max(2, g.w + mx - d.mx) / W; it.h = Math.max(2, g.h + my - d.my) / H;
+    } else {                                           // 縦横の比率を保って拡大縮小（動きを対角線の向きで測る）
+      // 短い辺が 2mm を下回らないようにする（本体の式に、この下限 2 / min(g.w, g.h) を足したもの）
+      const f = Math.max(0.05, 2 / Math.max(1e-6, Math.min(g.w, g.h)), 1 + ((mx - d.mx) * g.w + (my - d.my) * g.h) / Math.max(1, g.w * g.w + g.h * g.h));
       if (it.type === 'text') it.size = d.orig.size * f; else it.w = d.orig.w * f;
+    }
+    if (d.mode !== 'move') {                           // 左上の角が動かないように、中心の位置を合わせる
+      const n = Design.geom(it, W, H);
+      if (d.mode !== 'ey') it.x = (g.cx - g.w / 2 + n.w / 2) / W;
+      if (d.mode !== 'ex') it.y = (g.cy - g.h / 2 + n.h / 2) / H;
     }
     draw();
   }
@@ -261,7 +267,7 @@
       E.design = t.make(); E.sel = null; $('bgColor').value = E.design.bg; changed();
     });
     $('saveDesign').addEventListener('click', async () => {
-      const res = await O.offerFile('かくピタくんmini_デザイン.json', JSON.stringify(serialize(true)), 'application/json');
+      const res = await O.offerFile('かくピタmini_デザイン.json', JSON.stringify(serialize(true)), 'application/json');
       if (res !== 'declined' && res !== 'busy') O.status('デザインを保存しました。「デザインを開く」で続きから編集できます。', 'ok');
     });
     $('openDesign').addEventListener('click', () => $('designFile').click());
@@ -270,7 +276,7 @@
       e.target.value = '';
       if (!f) return;
       try { checkpoint(); await restore(JSON.parse(await f.text())); changed(); O.status('デザインを開きました。', 'ok'); }
-      catch (err) { O.status('このファイルは開けませんでした。かくピタくん（mini・本体）で保存したデザイン（.json）を選んでください。', 'error'); }
+      catch (err) { O.status('このファイルは開けませんでした。かくピタ（mini・本体）で保存したデザイン（.json）を選んでください。', 'error'); }
     });
     const st = $('stage');
     // 作業面・設定欄・道具の列・色パレット以外を押したら、選択を外して設定欄を閉じる

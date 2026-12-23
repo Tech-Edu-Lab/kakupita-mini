@@ -1,4 +1,4 @@
-/* かくピタくん mini app: 画面の操作、原稿の読み込み、PDFの作成と保存 */
+/* かくピタmini app: 画面の操作、原稿の読み込み、PDFの作成と保存 */
 (function () {
   'use strict';
   const Core = window.MiniCore, Labels = window.KakudaiLabels, Preview = window.MiniPreview, Editor = window.KakudaiEditor;
@@ -381,7 +381,7 @@
     try {
       const src = design ? { kind: 'pdf', bytes: await Editor.toPdf(), pageIndex: 0 } : S.src;
       const bytes = await Core.buildPdf(pl, src, Labels.renderLabel, { paperLabel: pi.label });
-      const name = `かくピタくんmini_${pi.short}_${pl.cols}x${pl.rows}枚.pdf`;
+      const name = `かくピタmini_${pi.short}_${pl.cols}x${pl.rows}枚.pdf`;
       const size = (bytes.length / 1048576).toFixed(1);
       const res = await offerFile(name, bytes);
       if (res === 'declined') status('保存を取り消しました。');
@@ -401,7 +401,7 @@
     S.busy = true; $('designPdfBtn').disabled = true; status('');
     try {
       const bytes = await Editor.toPdf();
-      const name = `かくピタくんmini_仕上がり_${Math.round(W)}x${Math.round(H)}mm.pdf`;
+      const name = `かくピタmini_仕上がり_${Math.round(W)}x${Math.round(H)}mm.pdf`;
       const res = await offerFile(name, bytes);
       if (res === 'declined') status('保存を取り消しました。');
       else if (res !== 'busy') status(`「${name}」を保存しました。仕上がりの大きさ1枚のPDFです（印刷業者に頼むときや、縮小して確かめるときに使えます）。`, 'ok');
@@ -414,7 +414,7 @@
     const pi = paperInfo();
     try {
       const bytes = await Core.buildTestPdf(pi, Labels.renderLabel, { paperLabel: pi.label });
-      const name = `かくピタくんmini_テスト印刷_${pi.short}.pdf`;
+      const name = `かくピタmini_テスト印刷_${pi.short}.pdf`;
       const res = await offerFile(name, bytes);
       if (res !== 'declined' && res !== 'busy') status(`「${name}」を保存しました。用紙を ${pi.label} にして倍率100%で印刷し、四辺の目盛りで余白を読んでください。`, 'ok');
     } catch (e) {

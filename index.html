@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>かくピタくん mini</title>
+<title>かくピタmini</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -168,7 +168,7 @@ textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 
 <div class="wrap">
   <header class="top">
-    <h1>かくピタくん <span class="mini">mini</span></h1>
+    <h1>かくピタ<span class="mini">mini</span></h1>
     <p>ふつうのプリンタで A4 などの紙に分けて印刷し、貼り合わせて横断幕や掲示物を作ります。紙にはのりしろと合わせ線（切って重ねるときは切り取り線）が付くので、組み立て図のとおりに貼るだけでつながります。</p>
   </header>
 
@@ -206,7 +206,7 @@ textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     <div class="ed-main">
       <div class="ed-stage" id="stageBox"><canvas id="stage" tabindex="0" aria-label="デザインの作業面。文字や画像をドラッグで動かせます"></canvas></div>
       <aside class="ed-props">
-        <p class="hint" id="propsEmpty">文字や画像をクリックすると、ここで編集できます。ドラッグで移動、右下の□で全体の大きさ、右辺・下辺の□で横だけ・縦だけ伸び縮みします。矢印キーで 1mm（Shift で 10mm）動きます。</p>
+        <p class="hint" id="propsEmpty">文字や画像をクリックすると、ここで編集できます。ドラッグで移動、右下の□で全体の大きさ、右辺・下辺の□で横だけ・縦だけ伸び縮みします（左上の角は動きません）。矢印キーで 1mm（Shift で 10mm）動きます。</p>
         <div class="pgroup" id="pText" hidden>
           <label class="field"><span>文字（改行で複数行）</span><textarea id="tText" rows="3"></textarea></label>
           <label class="field"><span>フォント</span><select id="tFont"></select></label>
@@ -393,7 +393,7 @@ textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   </section>
 
   <footer>
-    <p>ロール紙で作る大きな掲示物には、姉妹アプリの<a href="https://tech-edu-lab.github.io/kakudai-print/">かくピタくん</a>をお使いください。原稿のファイルは、この画面（ブラウザ）の中だけで処理されます。ひな形とサンプルの文字は例です。作ったデザインはこのブラウザに自動で下書き保存されます。</p>
+    <p>ロール紙で作る大きな掲示物には、姉妹アプリの<a href="https://tech-edu-lab.github.io/kakudai-print/">かくピタ</a>をお使いください。原稿のファイルは、この画面（ブラウザ）の中だけで処理されます。ひな形とサンプルの文字は例です。作ったデザインはこのブラウザに自動で下書き保存されます。</p>
     <p>フォント：BIZ UDPGothic（The BIZ UDGothic Project Authors）、Dela Gothic One（The Dela Gothic Project Authors）、Zen Maru Gothic・Zen Old Mincho（各 Project Authors）、Yuji Syuku（The Yuji Project Authors）。いずれも SIL Open Font License 1.1（ライセンス文は fonts/licenses に同梱）。</p>
   </footer>
 </div>
