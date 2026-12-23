@@ -136,11 +136,11 @@
 
   // ひな形。layout があれば、用紙・向き・枚数もいっしょに切りかえる（W, H はそのときのおおよその大きさ）
   const TEMPLATES = [
-    { key: 'banner', name: '宴会の横断幕（A4 横置き × 5枚）', W: 1415, H: 200, layout: { paper: 'A4', orient: 'land', cols: 5, rows: 1 }, make: () => ({ bg: '#8c1c13', items: [
-      R({ x: 0.5, y: 0.5, w: 0.985, h: 0.88, fill: '', stroke: '#f2c94c', strokeW: 0.02 }),
-      T({ text: '歓迎　○○会　御一行様', font: 'fude', size: 0.56, color: '#ffffff', x: 0.5, y: 0.5 }),
+    { key: 'banner', name: '宴会の横断幕（A4 横置き × 5枚）', W: 1415, H: 200, layout: { paper: 'A4', orient: 'land', cols: 5, rows: 1 }, make: () => ({ bg: '#ffffff', items: [
+      R({ x: 0.5, y: 0.5, w: 0.985, h: 0.88, fill: '', stroke: '#c8102e', strokeW: 0.02 }),
+      T({ text: '歓迎　○○会　御一行様', font: 'fude', size: 0.56, color: '#c8102e', x: 0.5, y: 0.5 }),
     ] }) },
-    { key: 'poster', name: '教室の掲示（A4 縦置き × 2×2枚）', W: 410, H: 584, layout: { paper: 'A4', orient: 'port', cols: 2, rows: 2 }, make: () => ({ bg: '#fffaf0', items: [
+    { key: 'poster', name: '教室の掲示（A4 縦置き × 2×2枚）', W: 410, H: 584, layout: { paper: 'A4', orient: 'port', cols: 2, rows: 2 }, make: () => ({ bg: '#ffffff', items: [
       R({ x: 0.5, y: 0.13, w: 1, h: 0.26, fill: '#1d7350' }),
       T({ text: '今月の目標', font: 'pop', size: 0.2, color: '#ffffff', x: 0.5, y: 0.13 }),
       T({ text: 'あいさつは\n自分から', font: 'maru', size: 0.22, lineGap: 0.3, x: 0.5, y: 0.6 }),

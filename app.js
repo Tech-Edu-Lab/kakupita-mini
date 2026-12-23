@@ -209,23 +209,19 @@
     }
   }
 
-  // ---------- サンプル原稿（色地の横断幕。白いすじの出方を確かめられる） ----------
+  // ---------- サンプル原稿（白地の横断幕） ----------
   async function makeSample() {
     const W = 7000, H = 1000, c = document.createElement('canvas');
     c.width = W; c.height = H;
     const x = c.getContext('2d');
-    const g = x.createLinearGradient(0, 0, W, 0);
-    g.addColorStop(0, '#0d4f63'); g.addColorStop(1, '#16807a');
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.fillStyle = 'rgba(255,255,255,0.07)';
-    for (let i = 0; i < 30; i++) { x.beginPath(); x.arc((i * 997) % W, (i * 613) % H, 60 + (i * 37) % 160, 0, Math.PI * 2); x.fill(); }
-    x.strokeStyle = '#f2c94c'; x.lineWidth = 24; x.strokeRect(60, 60, W - 120, H - 120);
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#1d7350'; x.lineWidth = 24; x.strokeRect(60, 60, W - 120, H - 120);
     const font = (px) => `700 ${px}px ${Labels.FONT}`;
     const fit = (text, px, maxW) => { x.font = font(px); const w = x.measureText(text).width; return w > maxW ? px * maxW / w : px; };
     const t = 'ようこそ　○○小学校の文化祭へ';
     try { await document.fonts.load(font(100), t); } catch (e) { /* 代わりのフォント */ }
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillStyle = '#ffffff'; x.font = font(fit(t, 560, W - 600)); x.fillText(t, W / 2, H * 0.52);
+    x.fillStyle = '#1d7350'; x.font = font(fit(t, 560, W - 600)); x.fillText(t, W / 2, H * 0.52);
     const bytes = await canvasBytes(c, 'image/jpeg', 0.9);
     return { kind: 'image', bytes, mime: 'image/jpeg', name: 'サンプル原稿（文化祭の横断幕）', pxW: W, pxH: H, aspect: W / H, bmp: previewBitmap(c, W, H), sample: true };
   }
